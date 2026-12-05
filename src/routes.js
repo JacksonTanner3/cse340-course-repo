@@ -16,7 +16,9 @@ import {
     processNewProjectForm,
     showEditProjectForm,
     processEditProjectForm,
-    projectValidation
+    projectValidation,
+    processAddVolunteer,
+    processRemoveVolunteer
 } from './controllers/projects.js';
 import {
     showCategoriesPage,
@@ -74,6 +76,8 @@ router.get('/assign-categories/:projectId', requireRole('admin'), showAssignCate
 router.post('/assign-categories/:projectId', requireRole('admin'), processAssignCategoriesForm);
 
 // User authentication & dashboard routes
+router.get('/volunteer/:id', requireLogin, processAddVolunteer);
+router.get('/unvolunteer/:id', requireLogin, processRemoveVolunteer);
 router.get('/register', showUserRegistrationForm);
 router.post('/register', processUserRegistrationForm);
 router.get('/login', showLoginForm);

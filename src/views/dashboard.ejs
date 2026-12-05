@@ -9,8 +9,28 @@
         </p>
         <p>Username: <%= email %>
         </p>
-        <% if (user && user.role_name==='admin' ) { %>
-            <p><a href="/users">View All Registered Users</a></p>
-            <% } %>
+
+        <h2>My Volunteer Projects</h2>
+        <% if (volunteeredProjects && volunteeredProjects.length> 0) { %>
+            <ul>
+                <% volunteeredProjects.forEach(project=> { %>
+                    <li>
+                        <a href="/project/<%= project.project_id %>">
+                            <%= project.title %>
+                        </a>
+                        (<%= new Date(project.project_date).toLocaleDateString('en-US', { month: 'short' ,
+                            day: 'numeric' , year: 'numeric' }) %> — <%= project.location %>)
+                                — <a href="/unvolunteer/<%= project.project_id %>?redirect=dashboard">Remove</a>
+                    </li>
+                    <% }); %>
+            </ul>
+            <% } else { %>
+                <p>You have not volunteered for any service projects yet. <a href="/projects">Browse upcoming
+                        projects</a>.</p>
+                <% } %>
+
+                    <% if (user && user.role_name==='admin' ) { %>
+                        <p><a href="/users">View All Registered Users</a></p>
+                        <% } %>
     </main>
     <%- include('partials/footer') %>

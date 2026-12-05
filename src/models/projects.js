@@ -146,6 +146,68 @@ const updateProject = async (projectId, title, description, location, date, orga
     return result.rows[0].project_id;
 };
 
+const addVolunteer = async (projectId, userId) => {
+    const query = `
+        INSERT INTO public.project_volunteer (project_id, user_id)
+        VALUES ($1, $2)
+        ON CONFLICT (project_id, user_id) DO NOTHING
+        RETURNING project_id;
+    `;
+
+    const queryParams = [projectId, userId];
+    const result = await db.query(query, queryParams);
+
+    return result.rows.length > 0;
+};
+
+const removeVolunteer = async (projectId, userId) => {
+    const query = `
+        DELETE FROM public.project_volunteer
+        WHERE project_id = $1 AND user_id = $2
+        RETURNING project_id;
+    `;
+
+    const queryParams = [projectId, userId];
+    const result = await db.query(query, queryParams);
+
+    return result.rows.length > 0;
+};
+
+const isUserVolunteering = async (projectId, userId) => {
+    const query = `
+        SELECT 1
+        FROM public.project_volunteer
+        WHERE project_id = $1 AND user_id = $2;
+    `;
+
+    const queryParams = [projectId, userId];
+    const result = await db.query(query, queryParams);
+
+    return result.rows.length > 0;
+};
+
+const getProjectsByVolunteerId = async (userId) => {
+    const query = `
+        SELECT 
+            p.project_id,
+            p.title,
+            p.description,
+            p.location,
+            p.project_date,
+            o.name AS organization_name
+        FROM public.project p
+        JOIN public.organization o ON p.organization_id = o.organization_id
+        JOIN public.project_volunteer pv ON p.project_id = pv.project_id
+        WHERE pv.user_id = $1
+        ORDER BY p.project_date ASC;
+    `;
+
+    const queryParams = [userId];
+    const result = await db.query(query, queryParams);
+
+    return result.rows;
+};
+
 export {
     getAllProjects,
     getProjectsByOrganizationId,
@@ -153,5 +215,9 @@ export {
     getProjectDetails,
     getProjectsByCategoryId,
     createProject,
-    updateProject
+    updateProject,
+    addVolunteer,
+    removeVolunteer,
+    isUserVolunteering,
+    getProjectsByVolunteerId
 };
